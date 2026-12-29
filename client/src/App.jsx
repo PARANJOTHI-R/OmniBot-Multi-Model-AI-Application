@@ -1,121 +1,88 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useRef, useState } from 'react'
+import Sidebar from './components/Sidebar'
+import ChatHeader from './components/ChatHeader'
+import ChatWindow from './components/ChatWindow'
+import ChatInput from './components/ChatInput'
 import './App.css'
 
+const mobileScreen = window.matchMedia('(max-width: 760px)')
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [darkMode, setDarkMode] = useState(document.documentElement.dataset.theme === 'dark')
+  const [isMobile, setIsMobile] = useState(mobileScreen.matches)
+  const [sidebarOpen, setSidebarOpen] = useState(!isMobile)
+  const [messages, setMessages] = useState([])
+  const [draft, setDraft] = useState('')
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    function handleResize(event) {
+      setIsMobile(event.matches)
+      setSidebarOpen(!event.matches)
+    }
+
+    mobileScreen.addEventListener('change', handleResize)
+    return () => mobileScreen.removeEventListener('change', handleResize)
+  }, [])
+
+  function toggleTheme() {
+    const theme = darkMode ? 'light' : 'dark'
+    document.documentElement.dataset.theme = theme
+    setDarkMode(!darkMode)
+    try {
+      localStorage.setItem('omnibot-theme', theme)
+    } catch {
+      // The selected theme still works for this session.
+    }
+  }
+
+  function startNewChat() {
+    setMessages([])
+    setDraft('')
+    if (isMobile) {
+      setSidebarOpen(false)
+    } else {
+      inputRef.current.focus()
+    }
+  }
+
+  function selectPrompt(prompt) {
+    setDraft(prompt)
+    inputRef.current.focus()
+  }
+
+  function sendMessage() {
+    if (!draft.trim()) return
+
+    setMessages([
+      ...messages,
+      { role: 'user', text: draft },
+      { role: 'assistant', text: 'Placeholder only. No AI model is connected yet.' },
+    ])
+    setDraft('')
+    inputRef.current.focus()
+  }
+
+  const title = messages.length ? messages[0].text.trim().split('\n')[0] : 'New Chat'
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <div className="app" onKeyDown={event => {
+      if (event.key === 'Escape') setSidebarOpen(false)
+    }}>
+      {sidebarOpen && (
+        <Sidebar
+          onClose={() => setSidebarOpen(false)}
+          onNewChat={startNewChat}
+          darkMode={darkMode}
+          onToggleTheme={toggleTheme}
+        />
+      )}
+      <main inert={isMobile && sidebarOpen}>
+        <ChatHeader title={title} sidebarOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
+        <ChatWindow messages={messages} onSelectPrompt={selectPrompt} />
+        <ChatInput inputRef={inputRef} draft={draft} onChange={setDraft} onSend={sendMessage} />
+      </main>
+    </div>
   )
 }
 
