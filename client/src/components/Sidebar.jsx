@@ -6,13 +6,15 @@ const sampleHistory = [
   { period: 'Previous 7 days', titles: ['Portfolio project ideas', 'Understanding async/await', 'Git branching strategies'] },
 ]
 
-export default function Sidebar({ onClose, onNewChat, darkMode, onToggleTheme }) {
+export default function Sidebar({
+  onClose, onNewChat, darkMode, onToggleTheme, classicDesign, onToggleDesign,
+}) {
   return (
     <>
       <div className="backdrop" onClick={onClose} />
       <aside>
         <div className="brand">
-          <img src="/favicon.svg" alt="" width="32" />
+          <img className="logo" src="/omnibot.svg" alt="" width="32" />
           OmniBot
           <button className="icon-button" aria-label="Close sidebar" onClick={onClose}>
             <Icon name="panel" size={20} />
@@ -34,6 +36,10 @@ export default function Sidebar({ onClose, onNewChat, darkMode, onToggleTheme })
           ))}
         </section>
         <div className="sidebar-footer">
+          <button className="design-toggle" onClick={onToggleDesign}>
+            <Icon name="restore" size={20} />
+            {classicDesign ? 'Use new design' : 'Use previous design'}
+          </button>
           <button className="theme-toggle" role="switch" aria-checked={darkMode} onClick={onToggleTheme}>
             <Icon name="moon" size={20} /> Dark mode
             <span className="switch-track" aria-hidden="true" />

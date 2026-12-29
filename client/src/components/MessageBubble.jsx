@@ -26,7 +26,7 @@ export default function MessageBubble({ message }) {
   return (
     <article className={message.role} aria-label={isUser ? 'You' : 'OmniBot'}>
       {!isUser && (
-        <strong className="author"><img src="/favicon.svg" width="24" alt="" />OmniBot</strong>
+        <strong className="author"><img className="logo" src="/omnibot.svg" width="24" alt="" />OmniBot</strong>
       )}
       <div className="message-text">{renderMessage(message.text)}</div>
       <button className="copy" onClick={copyMessage} aria-live="polite">

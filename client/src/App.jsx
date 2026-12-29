@@ -9,6 +9,7 @@ const mobileScreen = window.matchMedia('(max-width: 760px)')
 
 function App() {
   const [darkMode, setDarkMode] = useState(document.documentElement.dataset.theme === 'dark')
+  const [classicDesign, setClassicDesign] = useState(document.documentElement.dataset.design === 'classic')
   const [isMobile, setIsMobile] = useState(mobileScreen.matches)
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile)
   const [messages, setMessages] = useState([])
@@ -25,15 +26,30 @@ function App() {
     return () => mobileScreen.removeEventListener('change', handleResize)
   }, [])
 
-  function toggleTheme() {
-    const theme = darkMode ? 'light' : 'dark'
-    document.documentElement.dataset.theme = theme
-    setDarkMode(!darkMode)
+  function saveAppearance(key, value) {
+    document.documentElement.dataset[key] = value
     try {
-      localStorage.setItem('omnibot-theme', theme)
+      localStorage.setItem(`omnibot-${key}`, value)
     } catch {
-      // The selected theme still works for this session.
+      // Appearance changes still work for this session.
     }
+  }
+
+  function updateIcon(classic, dark) {
+    const logo = dark ? '/omnibot-dark.svg' : '/omnibot.svg'
+    document.querySelector('link[rel="icon"]').href = classic ? '/favicon.svg' : logo
+  }
+
+  function toggleTheme() {
+    saveAppearance('theme', darkMode ? 'light' : 'dark')
+    updateIcon(classicDesign, !darkMode)
+    setDarkMode(!darkMode)
+  }
+
+  function toggleDesign() {
+    saveAppearance('design', classicDesign ? 'modern' : 'classic')
+    updateIcon(!classicDesign, darkMode)
+    setClassicDesign(!classicDesign)
   }
 
   function startNewChat() {
@@ -75,6 +91,8 @@ function App() {
           onNewChat={startNewChat}
           darkMode={darkMode}
           onToggleTheme={toggleTheme}
+          classicDesign={classicDesign}
+          onToggleDesign={toggleDesign}
         />
       )}
       <main inert={isMobile && sidebarOpen}>

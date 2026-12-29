@@ -1,5 +1,60 @@
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/space-grotesk/space-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
+  --paper: #fcfdff;
+  --rail: #eff2fa;
+  --surface: #fff;
+  --ink: #142043;
+  --secondary: #364366;
+  --muted: #586584;
+  --line: #dce2f0;
+  --edge: #bdc8e1;
+  --hover: #e0e7f7;
+  --accent: #394fdb;
+  --tint: #e9eeff;
+  --status: #008578;
+  --code-background: #131c36;
+  --code-text: #edf2ff;
+  --backdrop: #101b4055;
+  --radius: 8px;
+  --content-width: 760px;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --heading-weight: 650;
+  --action: var(--accent);
+  --action-hover: #263cbc;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d0d0d;
+  --rail: #050505;
+  --surface: #1a1a1a;
+  --ink: #f7f7f7;
+  --secondary: #d3d3d3;
+  --muted: #a6a6a6;
+  --line: #2b2b2b;
+  --edge: #464646;
+  --hover: #242424;
+  --accent: #ededed;
+  --action-hover: #d4d4d4;
+  --tint: #232323;
+  --status: #84ce9d;
+  --code-background: #050505;
+  --code-text: var(--ink);
+  --backdrop: #000a;
+}
+
+/* Previous design, available independently of the light or dark preference. */
+:root[data-design="classic"] {
   --paper: #faf9f6;
   --rail: #f0efe9;
   --surface: #fff;
@@ -15,15 +70,15 @@
   --code-background: var(--ink);
   --code-text: var(--paper);
   --backdrop: #26262255;
-  --radius: 8px;
-  --content-width: 760px;
+  --display: Georgia, "Times New Roman", serif;
+  --heading-weight: 400;
+  --action: var(--ink);
+  --action-hover: var(--secondary);
+  --send-hover: var(--accent);
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--paper);
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
+:root[data-design="classic"][data-theme="dark"] {
   --paper: #201f1d;
   --rail: #191816;
   --surface: #2b2926;
@@ -39,6 +94,18 @@
   --code-background: #141311;
   --code-text: var(--ink);
   --backdrop: #0008;
+}
+
+.logo {
+  aspect-ratio: 1;
+}
+
+[data-theme="dark"]:not([data-design="classic"]) .logo {
+  content: url("/omnibot-dark.svg");
+}
+
+[data-design="classic"] .logo {
+  content: url("/favicon.svg");
 }
 
 * {

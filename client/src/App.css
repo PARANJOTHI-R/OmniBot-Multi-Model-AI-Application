@@ -43,8 +43,12 @@ aside {
   margin-left: auto;
 }
 
+:root:not([data-design="classic"]) :is(.brand, .author, .new-chat, h1) {
+  font-family: var(--display);
+}
+
 .new-chat, .send {
-  background: var(--ink);
+  background: var(--action);
   color: var(--surface);
 }
 
@@ -56,7 +60,7 @@ aside {
 }
 
 .new-chat:hover {
-  background: var(--secondary);
+  background: var(--action-hover);
 }
 
 .history {
@@ -90,7 +94,7 @@ aside {
   flex-shrink: 0;
 }
 
-.settings, .theme-toggle {
+.settings, .sidebar-footer button {
   width: 100%;
   min-height: 44px;
   padding: 0 10px;
@@ -173,9 +177,9 @@ h1 {
 }
 
 .welcome h2 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--display);
   font-size: clamp(27px, 7cqi, 40px);
-  font-weight: 400;
+  font-weight: var(--heading-weight);
   line-height: 1.2;
   letter-spacing: -.04em;
   margin: 17px 0 9px;
@@ -211,7 +215,7 @@ h1 {
   background: var(--tint);
 }
 
-.icon-button:hover, .copy:hover, .theme-toggle:hover {
+.icon-button:hover, .copy:hover, .sidebar-footer button:hover {
   color: var(--ink);
   background: var(--hover);
 }
@@ -244,6 +248,7 @@ article + article {
 
 .author {
   margin-bottom: 9px;
+  line-height: 24px;
   font-weight: 600;
   font-size: 15px;
 }
@@ -324,7 +329,7 @@ textarea::placeholder {
 }
 
 .send:enabled:hover {
-  background: var(--accent);
+  background: var(--send-hover, var(--action-hover));
 }
 
 footer p {

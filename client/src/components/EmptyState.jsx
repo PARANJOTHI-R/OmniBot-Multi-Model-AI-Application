@@ -10,7 +10,7 @@ const suggestions = [
 export default function EmptyState({ onSelectPrompt }) {
   return (
     <section className="welcome">
-      <img src="/favicon.svg" width="54" alt="" />
+      <img className="logo" src="/omnibot.svg" width="54" alt="" />
       <h2>How can I help today?</h2>
       <p>Try a suggestion or write your own prompt.</p>
       <div className="suggestions">
