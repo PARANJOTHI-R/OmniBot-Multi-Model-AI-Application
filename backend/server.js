@@ -1,6 +1,6 @@
 import express from 'express'
 import cors from 'cors'
-
+import 'dotenv/config'
 const app = express()
 const port = Number(process.env.PORT || 3000)
 const model = process.env.OLLAMA_MODEL || 'llama3.2:3b'
