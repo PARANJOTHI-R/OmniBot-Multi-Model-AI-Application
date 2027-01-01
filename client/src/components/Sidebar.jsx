@@ -1,12 +1,22 @@
+import { useEffect, useRef } from 'react'
 import Icon from './Icon'
 
-const sampleHistory = [
-  { period: 'Today', titles: ['React hooks explained', 'Debugging an API request', 'Python list comprehensions'] },
-  { period: 'Yesterday', titles: ['SQL vs NoSQL databases', 'Building a REST API', 'CSS grid layout tips'] },
-  { period: 'Previous 7 days', titles: ['Portfolio project ideas', 'Understanding async/await', 'Git branching strategies'] },
-]
+export default function Sidebar({
+  onClose, onNewChat, darkMode, onToggleTheme,
+  conversations, activeId, onSelect, onDelete,
+}) {
+  const historyRef = useRef(null)
+  const newestId = conversations[0].id
+  const activeButton = useRef(null)
 
-export default function Sidebar({ onClose, onNewChat, darkMode, onToggleTheme }) {
+  useEffect(() => {
+    if (activeId === newestId) {
+      historyRef.current.scrollTop = 0
+    } else {
+      activeButton.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [activeId, newestId])
+
   return (
     <>
       <div className="backdrop" onClick={onClose} />
@@ -21,17 +31,36 @@ export default function Sidebar({ onClose, onNewChat, darkMode, onToggleTheme })
         <button className="new-chat" onClick={onNewChat}>
           <Icon name="plus" size={20} /> New Chat
         </button>
-        <section className="history" aria-label="Sample conversation history">
-          {sampleHistory.map(group => (
-            <div key={group.period}>
-              <h2>{group.period}</h2>
-              <ul>
-                {group.titles.map(title => (
-                  <li key={title}><Icon name="chat" size={17} />{title}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <section ref={historyRef} className="history" aria-label="Conversation history">
+          <h2>Conversations</h2>
+          <ul>
+            {conversations.map(chat => (
+              <li key={chat.id}>
+                <button
+                  ref={chat.id === activeId ? activeButton : null}
+                  className="chat-link"
+                  aria-current={chat.id === activeId ? 'true' : undefined}
+                  title={chat.title}
+                  onClick={() => onSelect(chat.id)}
+                >
+                  <Icon name="chat" size={17} />
+                  <span>{chat.title}</span>
+                </button>
+                <button
+                  className="delete-chat"
+                  aria-label={`Delete conversation: ${chat.title}`}
+                  title="Delete conversation"
+                  onClick={() => {
+                    if (window.confirm(`Delete “${chat.title}” and its messages?`)) {
+                      onDelete(chat.id)
+                    }
+                  }}
+                >
+                  <Icon name="trash" size={17} />
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
         <div className="sidebar-footer">
           <button className="theme-toggle" role="switch" aria-checked={darkMode} onClick={onToggleTheme}>

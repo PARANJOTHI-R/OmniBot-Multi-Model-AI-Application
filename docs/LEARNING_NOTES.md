@@ -4,12 +4,22 @@ Use [Project context](PROJECT_CONTEXT.md) for the file map and API contract. The
 
 ## Trace a chat through React
 
-1. Open [App.jsx](../client/src/App.jsx). `useState` holds the draft and messages. The title is calculated from messages on each render. Storing a second copy of the title would create another value to keep synchronized.
+1. Open [App.jsx](../client/src/App.jsx). `useState` holds the draft and messages. The title is set once on first submission. The active conversation is derived from its ID.
 2. Follow `EmptyState → selectPrompt → ChatInput`. A child calls a function supplied through props. The parent updates `draft`, which controls the textarea's `value`. Typing sends `event.target.value` back through `onChange`. A shared parent lets both children work with one draft.
 3. Read `handleKeyDown` in [ChatInput.jsx](../client/src/components/ChatInput.jsx). `preventDefault()` suppresses the newline for Enter. Shift allows multiline input. The composition check protects users selecting characters with an input method. Form submission uses the same send callback.
 4. sendMessage rejects blank input, appends the user message, clears the draft and posts the conversation to Express.
 5. `ChatWindow` switches between the empty state and `messages.map(...)`. An index key works for this append-and-reset flow. Reordering or deleting individual messages would make stable IDs useful.
 6. [MessageBubble](../client/src/components/MessageBubble.jsx) keeps user input literal except for fenced code. AssistantMarkdown receives the growing raw text. react-markdown parses it, remark-gfm adds GitHub syntax and rehype-highlight marks code tokens. React.memo skips earlier replies with unchanged text. CopyButton reads the original message or the code element’s textContent, so highlight spans never enter the clipboard.
+
+### Phase 3 — One conversation per record
+
+- **Derived data** — App keeps an array and active ID. Finding the active chat during render avoids maintaining a second copy of its messages. The draft and error travel with their chat.
+- **Immutable updates** — updateConversation uses a functional setter and map. Unchanged chats keep their references. Spread replaces only the supplied fields. A queued stream update therefore preserves a newly typed draft or another chat’s deletion.
+- **Closures** — sendMessage captures the source conversation ID before awaiting the network. Navigation aborts the request. The ID directs updates and the ref identifies which request owns loading state.
+- **Keys** — stable row IDs preserve identity across insertions. Changing ChatWindow’s key resets child UI state, including copy feedback, while App retains the history.
+- **Effect** — Sidebar scrolls the selection into view after React commits the new rows. The newest chat returns to the top.
+
+Practice by starting two chats with the same title. Predict which ID changes when deleting one and what should happen if the other is still streaming.
 
 ### Hooks and browser state
 
@@ -36,7 +46,7 @@ Keep shared data in `App` and transient feedback near the relevant element. Lear
 Try these in a scratch file or on paper before looking back at the implementation.
 
 1. **Controlled input** — rebuild a textarea and send button from memory. Verify whitespace rejection, multiline entry and reset after sending.
-2. **State ownership** — draw the prop and callback path for a prompt click. Predict which values survive New Chat, a theme switch and a reload. Check those predictions in the browser.
+2. **State ownership** — draw the prop and callback path for a prompt click. Predict which values survive switching away and back, a theme switch and a reload. Check those predictions in the browser.
 3. **Rendering** — trace a Java fence across three chunks. Compare the open fence, the completed block and the raw message. Predict what Copy Code and Copy each return.
 4. **Validation** — write a small Express route that rejects missing, empty and non-array message lists. Explain why an array containing one malformed object fails the current check.
 5. **Streaming** — split a JSON line containing an emoji across several byte chunks. Test two records in one read and a final record without a newline. Verify each text fragment appears exactly once.

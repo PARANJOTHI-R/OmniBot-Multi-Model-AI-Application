@@ -1,10 +1,10 @@
 # OmniBot project context
 
-**Source snapshot** — main, Phase 2 changes based on 84ba197.
+**Source snapshot** — main, Phase 3 changes based on 5343d55.
 
 OmniBot is a full-stack JavaScript learning project for chatting with local and cloud models. The long-term goals include streaming, saved conversations, intelligent model selection and routing, and agents working together.
 
-**Current milestone** — assistant Markdown and code highlighting over the existing local stream. See the [implementation report](MARKDOWN_IMPLEMENTATION_REPORT.md).
+**Current milestone** — in-memory conversation management. See the [Phase 3 report](PHASE_3_IMPLEMENTATION_REPORT.md) and [Markdown report](MARKDOWN_IMPLEMENTATION_REPORT.md).
 
 ## Repository map
 
@@ -31,7 +31,7 @@ OmniBot/
 │           ├── Sidebar.jsx, ChatHeader.jsx, ChatWindow.jsx
 │           └── EmptyState.jsx, MessageBubble.jsx, Markdown.css, ChatInput.jsx, Icon.jsx
 └── docs/
-    └── PROJECT_CONTEXT.md, LEARNING_NOTES.md, STABILIZATION_REPORT.md, MARKDOWN_IMPLEMENTATION_REPORT.md
+    └── PROJECT_CONTEXT.md, LEARNING_NOTES.md, STABILIZATION_REPORT.md, MARKDOWN_IMPLEMENTATION_REPORT.md, PHASE_3_IMPLEMENTATION_REPORT.md
 ```
 
 ## Stack and entry points
@@ -51,8 +51,8 @@ Client development dependencies also include ESLint 10.17.0, `@eslint/js`, React
 
 | Component | Responsibility |
 | --- | --- |
-| `App` | Owns messages, draft, input ref, viewport/sidebar state and the theme. Derives the title from the first line of the first message. |
-| `Sidebar` | New Chat, collapse, independently scrolling sample history, dark mode toggle. History entries and Settings are static. |
+| `App` | Owns conversations, active ID, one pending request, composer focus, viewport/sidebar state and theme. |
+| `Sidebar` | Creates, selects and deletes chats, highlights the active row and controls the theme. Settings remains static. |
 | `ChatHeader` | Title, reopen button and configured local model label. The dot is a visual indicator only. |
 | `ChatWindow` | Chooses the welcome view or maps messages to bubbles. Scrolls when the message array changes. |
 | `EmptyState` | Four suggested prompts populate and focus the composer. |
@@ -60,7 +60,7 @@ Client development dependencies also include ESLint 10.17.0, `@eslint/js`, React
 | `ChatInput` | Controlled multiline textarea. Send or Enter submits, Shift + Enter inserts a line break. Blank input is ignored. Shows Stop during requests and displays errors. |
 | `Icon` | Shared inline SVG paths for controls and suggestions. |
 
-App owns messages, pending requests and errors. sendMessage converts role/text to role/content and streams one assistant reply into state. Stop keeps partial text. New Chat clears messages and draft.
+Each chat has a unique ID, first-prompt title (48 code points maximum), ordered role/text messages, creation and update timestamps, draft and error. Only the active chat’s messages are sent. Switching or starting a chat stops generation and retains partial output in the original. Deleting the active chat selects the newest remaining one or creates an empty replacement.
 
 ### Appearance
 
@@ -82,4 +82,4 @@ The browser sends the entire current conversation directly to Express using CORS
 
 ## Current scope
 
-Local chat, appearance, streaming, Stop and New Chat cancellation are implemented. History exists only in React memory. Settings and sidebar history are visual placeholders. Model routing, cloud providers, agents, authentication and durable history remain outside this milestone.
+Local chat, appearance, streaming, Stop and New Chat cancellation are implemented. History exists only in React memory. Settings is a visual placeholder. Reloading loses all conversations. Model routing, cloud providers, agents, authentication and durable history remain outside this milestone.

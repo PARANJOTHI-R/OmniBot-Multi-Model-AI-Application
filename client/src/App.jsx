@@ -8,15 +8,35 @@ import './App.css'
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '')
 const mobileScreen = window.matchMedia('(max-width: 760px)')
 
+function createConversation() {
+  const now = new Date().toISOString()
+  return {
+    id: crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-'),
+    title: 'New Chat',
+    messages: [],
+    createdAt: now,
+    updatedAt: now,
+    draft: '',
+    error: '',
+  }
+}
+
+function conversationTitle(text) {
+  const characters = Array.from(text.trim().replace(/\s+/g, ' '))
+  if (characters.length <= 48) return characters.join('')
+  return characters.slice(0, 47).join('').trimEnd() + '…'
+}
+
 function App() {
   const [darkMode, setDarkMode] = useState(document.documentElement.dataset.theme === 'dark')
   const [isMobile, setIsMobile] = useState(mobileScreen.matches)
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile)
   const [model, setModel] = useState('Local model')
-  const [messages, setMessages] = useState([])
-  const [draft, setDraft] = useState('')
+  const [conversations, setConversations] = useState(() => [createConversation()])
+  const [activeId, setActiveId] = useState(conversations[0].id)
   const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState('')
+  const active = conversations.find(chat => chat.id === activeId)
+  const { title, messages, draft, error } = active
   const inputRef = useRef(null)
   const requestRef = useRef(null)
 
@@ -67,15 +87,47 @@ function App() {
     setIsLoading(false)
   }
 
-  function startNewChat() {
-    stopGenerating()
-    setMessages([])
-    setDraft('')
-    setError('')
+  function updateConversation(id, changes) {
+    const updatedAt = new Date().toISOString()
+    setConversations(previous => previous.map(chat =>
+      chat.id === id ? { ...chat, ...changes, updatedAt } : chat
+    ))
+  }
+
+  function setDraft(text) {
+    updateConversation(activeId, { draft: text })
+  }
+
+  function openConversation(id) {
+    if (id !== activeId) {
+      stopGenerating()
+      setActiveId(id)
+    }
     if (isMobile) {
       setSidebarOpen(false)
     } else {
       inputRef.current.focus()
+    }
+  }
+
+  function startNewChat() {
+    const chat = createConversation()
+    setConversations(previous => [chat, ...previous])
+    openConversation(chat.id)
+  }
+
+  function deleteConversation(id) {
+    if (conversations.length === 1) {
+      const replacement = createConversation()
+      setConversations([replacement])
+      openConversation(replacement.id)
+      return
+    }
+
+    setConversations(previous => previous.filter(chat => chat.id !== id))
+    if (activeId === id) {
+      const next = conversations.find(chat => chat.id !== id)
+      openConversation(next.id)
     }
   }
 
@@ -87,12 +139,17 @@ function App() {
   async function sendMessage() {
     if (!draft.trim() || requestRef.current) return
 
+    // This request keeps its original destination across renders.
+    const conversationId = activeId
     const updatedMessages = [...messages, { role: 'user', text: draft }]
     const controller = new AbortController()
     requestRef.current = controller
-    setMessages(updatedMessages)
-    setDraft('')
-    setError('')
+    updateConversation(conversationId, {
+      messages: updatedMessages,
+      title: messages.length ? title : conversationTitle(draft),
+      draft: '',
+      error: '',
+    })
     setIsLoading(true)
     inputRef.current.focus()
 
@@ -124,19 +181,21 @@ function App() {
 
         reply += value
         if (reply.trim()) {
-          setMessages([...updatedMessages, { role: 'assistant', text: reply }])
+          updateConversation(conversationId, {
+            messages: [...updatedMessages, { role: 'assistant', text: reply }],
+          })
         }
       }
       if (!reply.trim()) throw new Error('The model returned no text.')
     } catch (error) {
       if (controller.signal.aborted) return
+      let message = error.message
       if (reply) {
-        setError('The response was interrupted. The text above may be incomplete.')
+        message = 'The response was interrupted. The text above may be incomplete.'
       } else if (error instanceof TypeError) {
-        setError('Cannot read the response. Check the backend connection and allowed origin.')
-      } else {
-        setError(error.message)
+        message = 'Cannot read the response. Check the backend connection and allowed origin.'
       }
+      updateConversation(conversationId, { error: message })
     } finally {
       // An older request must never unlock a newer conversation.
       if (requestRef.current === controller) {
@@ -146,8 +205,6 @@ function App() {
     }
   }
 
-  const title = messages.length ? messages[0].text.trim().split('\n')[0] : 'New Chat'
-
   return (
     <div className="app" onKeyDown={event => {
       if (event.key === 'Escape') setSidebarOpen(false)
@@ -156,13 +213,17 @@ function App() {
         <Sidebar
           onClose={() => setSidebarOpen(false)}
           onNewChat={startNewChat}
+          conversations={conversations}
+          activeId={activeId}
+          onSelect={openConversation}
+          onDelete={deleteConversation}
           darkMode={darkMode}
           onToggleTheme={toggleTheme}
         />
       )}
       <main inert={isMobile && sidebarOpen}>
         <ChatHeader model={model} title={title} sidebarOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
-        <ChatWindow messages={messages} onSelectPrompt={selectPrompt} />
+        <ChatWindow key={activeId} messages={messages} onSelectPrompt={selectPrompt} />
         <ChatInput
           inputRef={inputRef}
           draft={draft}
