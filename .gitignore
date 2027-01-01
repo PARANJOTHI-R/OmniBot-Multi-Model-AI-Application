@@ -8,3 +8,5 @@ docs/*
 !docs/PHASE_3_CONCURRENCY_CORRECTION_REPORT.md
 .env
 .env.local
+.env.*
+!.env.example
