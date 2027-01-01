@@ -1,6 +1,7 @@
 import Icon from './Icon'
 
 export default function ChatInput({
+  disabled,
   inputRef,
   draft,
   onChange,
@@ -63,7 +64,7 @@ export default function ChatInput({
             </svg>
           </button>
         ) : (
-          <button type="submit" className="send" aria-label="Send message" disabled={!draft.trim()}>
+          <button type="submit" className="send" aria-label="Send message" disabled={disabled || !draft.trim()}>
             <Icon name="send" size={22} />
           </button>
         )}

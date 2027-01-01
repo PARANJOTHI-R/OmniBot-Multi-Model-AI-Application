@@ -195,20 +195,17 @@ h1 {
   font-size: 13px;
   font-weight: 500;
   color: var(--secondary);
-}
-
-.model-name {
-  max-width: min(36vw, 260px);
-  overflow: hidden;
-  white-space: nowrap;
+  max-width: min(42vw, 310px);
+  background: var(--surface);
+  border-radius: var(--radius);
   text-overflow: ellipsis;
+  cursor: pointer;
 }
 
-.provider-dot {
-  background: var(--status);
-  border-radius: 50%;
-  width: 7px;
-  height: 7px;
+.notice {
+  text-align: center;
+  color: var(--secondary);
+  padding: 8px;
 }
 
 .chat-window {

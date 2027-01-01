@@ -108,7 +108,8 @@ export default function MessageBubble({ message }) {
       <div className="message-text">
         {isUser ? renderUserMessage(message.text) : <AssistantMarkdown text={message.text} />}
       </div>
-      <CopyButton label="Copy" getText={() => message.text} />
+      {['failed', 'stopped'].includes(message.status) && <small>Response {message.status}</small>}
+      {message.text && <CopyButton label="Copy" getText={() => message.text} />}
     </article>
   )
 }

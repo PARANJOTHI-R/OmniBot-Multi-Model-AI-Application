@@ -46,3 +46,16 @@ export async function updateMessageStatus(conversationId, messageId, status, con
   )
   return { ...rows[0], status }
 }
+
+export async function finalizeReply(connection, id, sequence, content, status) {
+  const [result] = await connection.execute(
+    `UPDATE messages SET content = ?, status = ?
+     WHERE conversation_id = ? AND sequence_number = ? AND role = 'assistant'`,
+    [content, status, id, sequence]
+  )
+  if (!result.affectedRows) throw new Error('Missing assistant row')
+}
+
+export async function deleteMessagesByConversationId(id, connection) {
+  await connection.execute('DELETE FROM messages WHERE conversation_id = ?', [id])
+}

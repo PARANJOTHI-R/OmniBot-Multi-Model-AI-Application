@@ -6,7 +6,7 @@ export default function Sidebar({
   conversations, activeId, onSelect, onDelete,
 }) {
   const historyRef = useRef(null)
-  const newestId = conversations[0].id
+  const newestId = conversations[0]?.id
   const activeButton = useRef(null)
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function Sidebar({
             <Icon name="panel" size={20} />
           </button>
         </div>
-        <button className="new-chat" onClick={onNewChat}>
+        <button className="new-chat" disabled={!onNewChat} onClick={onNewChat}>
           <Icon name="plus" size={20} /> New Chat
         </button>
         <section ref={historyRef} className="history" aria-label="Conversation history">
