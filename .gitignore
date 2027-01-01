@@ -1,2 +1,7 @@
 backend/node_modules
-docs
+docs/*
+!docs/PROJECT_CONTEXT.md
+!docs/LEARNING_NOTES.md
+!docs/STABILIZATION_REPORT.md
+.env
+.env.local

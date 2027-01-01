@@ -5,6 +5,7 @@ export default function ChatInput({
   draft,
   onChange,
   onSend,
+  onStop,
   isLoading,
   error
 }) {
@@ -44,18 +45,27 @@ export default function ChatInput({
           onKeyDown={handleKeyDown}
         />
 
-        <button
-          type="submit"
-          className="send"
-          aria-label="Send message"
-          disabled={!draft.trim() || isLoading}
-        >
-          <Icon name="send" size={22} />
-        </button>
+        {isLoading ? (
+          <button
+            type="button"
+            className="send"
+            aria-label="Stop generating"
+            title="Stop generating"
+            onClick={onStop}
+          >
+            <svg width="20" height="20" aria-hidden="true">
+              <rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor" />
+            </svg>
+          </button>
+        ) : (
+          <button type="submit" className="send" aria-label="Send message" disabled={!draft.trim()}>
+            <Icon name="send" size={22} />
+          </button>
+        )}
       </form>
 
       {isLoading ? (
-        <p role="status">OmniBot is thinking...</p>
+        <p role="status">Generating…</p>
       ) : error ? (
         <p role="alert">{error}</p>
       ) : (

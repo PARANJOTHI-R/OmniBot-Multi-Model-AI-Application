@@ -5,12 +5,14 @@ import ChatWindow from './components/ChatWindow'
 import ChatInput from './components/ChatInput'
 import './App.css'
 
+const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '')
 const mobileScreen = window.matchMedia('(max-width: 760px)')
 
 function App() {
   const [darkMode, setDarkMode] = useState(document.documentElement.dataset.theme === 'dark')
   const [isMobile, setIsMobile] = useState(mobileScreen.matches)
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile)
+  const [model, setModel] = useState('Local model')
   const [messages, setMessages] = useState([])
   const [draft, setDraft] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -28,6 +30,24 @@ function App() {
     return () => mobileScreen.removeEventListener('change', handleResize)
   }, [])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`${apiUrl}/api/config`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Model configuration unavailable')
+        return response.json()
+      })
+      .then(config => setModel(config.model))
+      .catch(() => {
+        if (!controller.signal.aborted) setModel('Model unavailable')
+      })
+
+    return () => {
+      controller.abort()
+      requestRef.current?.abort()
+    }
+  }, [])
+
   function toggleTheme() {
     const theme = darkMode ? 'light' : 'dark'
     document.documentElement.dataset.theme = theme
@@ -41,15 +61,17 @@ function App() {
     }
   }
 
-  function startNewChat() {
-    // Cancel any pending response from the previous conversation.
+  function stopGenerating() {
     requestRef.current?.abort()
     requestRef.current = null
+    setIsLoading(false)
+  }
 
+  function startNewChat() {
+    stopGenerating()
     setMessages([])
     setDraft('')
     setError('')
-    setIsLoading(false)
     if (isMobile) {
       setSidebarOpen(false)
     } else {
@@ -63,118 +85,63 @@ function App() {
   }
 
   async function sendMessage() {
-    // 1. Validate the input
-    if (!draft.trim() || isLoading) return
+    if (!draft.trim() || requestRef.current) return
 
-    // 2. Create the user message
-    const userMessage = {
-      role: 'user',
-      text: draft
-    }
-
-    // 3. Prepare the updated conversation
-    const updatedMessages = [...messages, userMessage]
-
-    // 4. Update the UI immediately
+    const updatedMessages = [...messages, { role: 'user', text: draft }]
+    const controller = new AbortController()
+    requestRef.current = controller
     setMessages(updatedMessages)
     setDraft('')
     setError('')
     setIsLoading(true)
-
     inputRef.current.focus()
 
-    // 5. Convert frontend messages into Ollama's format
     const apiMessages = updatedMessages.map(message => ({
       role: message.role,
       content: message.text
     }))
 
-    // 6. Create a controller for request cancellation
-    const controller = new AbortController()
-    requestRef.current = controller
-
+    let reply = ''
     try {
-      // 7. Send the conversation to Express
-      const response = await fetch('http://localhost:3000/api/chat', {
+      const response = await fetch(`${apiUrl}/api/chat`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          messages: apiMessages
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: apiMessages }),
         signal: controller.signal
       })
 
-      // 8. Check for HTTP errors
       if (!response.ok) {
-        setMessages([
-          ...updatedMessages,
-          {
-            role: 'assistant',
-            text:`Request failed: ${response.status}`
-          }
-        ])
-        throw new Error(`Request failed: ${response.status}`);
+        const detail = await response.json().catch(() => null)
+        throw new Error(detail?.error || `Chat request failed (HTTP ${response.status}).`)
       }
+      if (!response.body) throw new Error('Response stream is unavailable.')
 
-      // 9. Read the complete AI response
-      // 9. Create a stream reader
-      if (!response.body) {
-        throw new Error('Response stream is unavailable')
-      }
-
-      const reader = response.body.getReader()
-      const decoder = new TextDecoder()
-
-      let assistantReply = ''
-
-      // 10. Read the response progressively
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
       while (true) {
-        const { done, value } = await reader.read()
-
+        const { value, done } = await reader.read()
         if (controller.signal.aborted) return
-
-        if (done) {
-          assistantReply += decoder.decode()
-        } else {
-          assistantReply += decoder.decode(value, {
-            stream: true
-          })
-        }
-
-        // 11. Update the same assistant message
-        if (assistantReply.length > 0) {
-          setMessages([
-            ...updatedMessages,
-            {
-              role: 'assistant',
-              text: assistantReply
-            }
-          ])
-        }
-
         if (done) break
-      }
 
-      // 12. Check for an empty response
-      if (!assistantReply.trim()) {
-        throw new Error('The model returned an empty response')
+        reply += value
+        if (reply.trim()) {
+          setMessages([...updatedMessages, { role: 'assistant', text: reply }])
+        }
       }
-
+      if (!reply.trim()) throw new Error('The model returned no text.')
     } catch (error) {
       if (controller.signal.aborted) return
-
-      console.error('Chat error:', error)
-
-      setError(
-        'Unable to get a response. Check your backend and Ollama.'
-      )
-
+      if (reply) {
+        setError('The response was interrupted. The text above may be incomplete.')
+      } else if (error instanceof TypeError) {
+        setError('Cannot read the response. Check the backend connection and allowed origin.')
+      } else {
+        setError(error.message)
+      }
     } finally {
+      // An older request must never unlock a newer conversation.
       if (requestRef.current === controller) {
-        setIsLoading(false)
         requestRef.current = null
+        setIsLoading(false)
       }
     }
   }
@@ -194,9 +161,17 @@ function App() {
         />
       )}
       <main inert={isMobile && sidebarOpen}>
-        <ChatHeader title={title} sidebarOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
+        <ChatHeader model={model} title={title} sidebarOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         <ChatWindow messages={messages} onSelectPrompt={selectPrompt} />
-        <ChatInput inputRef={inputRef} draft={draft} onChange={setDraft} onSend={sendMessage} />
+        <ChatInput
+          inputRef={inputRef}
+          draft={draft}
+          onChange={setDraft}
+          onSend={sendMessage}
+          onStop={stopGenerating}
+          isLoading={isLoading}
+          error={error}
+        />
       </main>
     </div>
   )

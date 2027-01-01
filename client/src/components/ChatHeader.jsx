@@ -1,6 +1,6 @@
 import Icon from './Icon'
 
-export default function ChatHeader({ title, sidebarOpen, onOpen }) {
+export default function ChatHeader({ model, title, sidebarOpen, onOpen }) {
   return (
     <header>
       {!sidebarOpen && (
@@ -11,7 +11,7 @@ export default function ChatHeader({ title, sidebarOpen, onOpen }) {
       <h1>{title}</h1>
       <button className="model" disabled title="Model selection coming later">
         <span className="provider-dot" />
-        Llama 3.2 (Local)
+        <span className="model-name">{model} (Local)</span>
         <Icon name="down" size={15} />
       </button>
     </header>

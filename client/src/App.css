@@ -153,6 +153,13 @@ h1 {
   color: var(--secondary);
 }
 
+.model-name {
+  max-width: min(36vw, 260px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .provider-dot {
   background: var(--status);
   border-radius: 50%;
