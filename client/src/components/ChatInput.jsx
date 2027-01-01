@@ -6,9 +6,13 @@ export default function ChatInput({
   onChange,
   onSend,
   onStop,
-  isLoading,
+  status,
   error
 }) {
+
+  const queued = status === 'queued'
+  const busy = queued || status === 'generating'
+  const cancelLabel = queued ? 'Cancel queued request' : 'Stop generating'
 
   function handleKeyDown(event) {
     if (
@@ -18,7 +22,7 @@ export default function ChatInput({
     ) {
       event.preventDefault()
 
-      if (!isLoading) {
+      if (!busy) {
         onSend()
       }
     }
@@ -27,7 +31,7 @@ export default function ChatInput({
   function handleSubmit(event) {
     event.preventDefault()
 
-    if (!isLoading) {
+    if (!busy) {
       onSend()
     }
   }
@@ -41,16 +45,17 @@ export default function ChatInput({
           aria-label="Message OmniBot"
           placeholder="Message OmniBot…"
           value={draft}
+          readOnly={queued}
           onChange={event => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
         />
 
-        {isLoading ? (
+        {busy ? (
           <button
             type="button"
             className="send"
-            aria-label="Stop generating"
-            title="Stop generating"
+            aria-label={cancelLabel}
+            title={cancelLabel}
             onClick={onStop}
           >
             <svg width="20" height="20" aria-hidden="true">
@@ -64,10 +69,12 @@ export default function ChatInput({
         )}
       </form>
 
-      {isLoading ? (
-        <p role="status">Generating…</p>
+      {busy ? (
+        <p role="status">{queued ? 'Queued. Waiting for the current response.' : 'Generating…'}</p>
       ) : error ? (
         <p role="alert">{error}</p>
+      ) : status === 'stopped' || status === 'completed' ? (
+        <p role="status">{status === 'stopped' ? 'Stopped' : 'Response complete'}</p>
       ) : (
         <p>
           <kbd>Enter</kbd> to send

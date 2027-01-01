@@ -44,7 +44,12 @@ export default function Sidebar({
                   onClick={() => onSelect(chat.id)}
                 >
                   <Icon name="chat" size={17} />
-                  <span>{chat.title}</span>
+                  <span>
+                    {chat.title}
+                    {chat.status !== 'idle' && (
+                      <small className="chat-status">{chat.status}</small>
+                    )}
+                  </span>
                 </button>
                 <button
                   className="delete-chat"

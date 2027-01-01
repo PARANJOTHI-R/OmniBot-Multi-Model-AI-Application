@@ -15,11 +15,15 @@ Use [Project context](PROJECT_CONTEXT.md) for the file map and API contract. The
 
 - **Derived data** — App keeps an array and active ID. Finding the active chat during render avoids maintaining a second copy of its messages. The draft and error travel with their chat.
 - **Immutable updates** — updateConversation uses a functional setter and map. Unchanged chats keep their references. Spread replaces only the supplied fields. A queued stream update therefore preserves a newly typed draft or another chat’s deletion.
-- **Closures** — sendMessage captures the source conversation ID before awaiting the network. Navigation aborts the request. The ID directs updates and the ref identifies which request owns loading state.
+- **Closures** — sendMessage captures the source conversation ID before awaiting the network. The FIFO job captures the source ID and history when submitted. Navigation changes selection. The ID directs stream updates and controller identity protects cleanup.
 - **Keys** — stable row IDs preserve identity across insertions. Changing ChatWindow’s key resets child UI state, including copy feedback, while App retains the history.
 - **Effect** — Sidebar scrolls the selection into view after React commits the new rows. The newest chat returns to the top.
 
 Practice by starting two chats with the same title. Predict which ID changes when deleting one and what should happen if the other is still streaming.
+
+### Request queue
+
+The queue ref holds jobs in submission order. The active request ref prevents two jobs from running at once. React state holds each chat’s visible status. When the active job settles, its finally block releases the slot and starts the next job. Queued cancellation removes a job before it sends HTTP. Active cancellation aborts the browser connection.
 
 ### Hooks and browser state
 

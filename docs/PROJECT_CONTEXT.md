@@ -4,7 +4,7 @@
 
 OmniBot is a full-stack JavaScript learning project for chatting with local and cloud models. The long-term goals include streaming, saved conversations, intelligent model selection and routing, and agents working together.
 
-**Current milestone** — in-memory conversation management. See the [Phase 3 report](PHASE_3_IMPLEMENTATION_REPORT.md) and [Markdown report](MARKDOWN_IMPLEMENTATION_REPORT.md).
+**Current milestone** — background generation and FIFO requests across in-memory chats. See the [concurrency correction report](PHASE_3_CONCURRENCY_CORRECTION_REPORT.md).
 
 ## Repository map
 
@@ -51,7 +51,7 @@ Client development dependencies also include ESLint 10.17.0, `@eslint/js`, React
 
 | Component | Responsibility |
 | --- | --- |
-| `App` | Owns conversations, active ID, one pending request, composer focus, viewport/sidebar state and theme. |
+| `App` | Owns conversations, active ID, one running request and a FIFO queue, composer focus, viewport/sidebar state and theme. |
 | `Sidebar` | Creates, selects and deletes chats, highlights the active row and controls the theme. Settings remains static. |
 | `ChatHeader` | Title, reopen button and configured local model label. The dot is a visual indicator only. |
 | `ChatWindow` | Chooses the welcome view or maps messages to bubbles. Scrolls when the message array changes. |
@@ -60,7 +60,7 @@ Client development dependencies also include ESLint 10.17.0, `@eslint/js`, React
 | `ChatInput` | Controlled multiline textarea. Send or Enter submits, Shift + Enter inserts a line break. Blank input is ignored. Shows Stop during requests and displays errors. |
 | `Icon` | Shared inline SVG paths for controls and suggestions. |
 
-Each chat has a unique ID, first-prompt title (48 code points maximum), ordered role/text messages, creation and update timestamps, draft and error. Only the active chat’s messages are sent. Switching or starting a chat stops generation and retains partial output in the original. Deleting the active chat selects the newest remaining one or creates an empty replacement.
+Each chat has a unique ID, first-prompt title (48 code points maximum), ordered role/text messages, creation and update timestamps, draft and error. Each request sends its originating chat’s history. Switching or starting a chat leaves existing requests running. Each chat has a generation status. Deleting the active chat selects the newest remaining one or creates an empty replacement.
 
 ### Appearance
 

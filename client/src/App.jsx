@@ -18,6 +18,7 @@ function createConversation() {
     updatedAt: now,
     draft: '',
     error: '',
+    status: 'idle',
   }
 }
 
@@ -34,11 +35,11 @@ function App() {
   const [model, setModel] = useState('Local model')
   const [conversations, setConversations] = useState(() => [createConversation()])
   const [activeId, setActiveId] = useState(conversations[0].id)
-  const [isLoading, setIsLoading] = useState(false)
   const active = conversations.find(chat => chat.id === activeId)
-  const { title, messages, draft, error } = active
+  const { title, messages, draft, error, status } = active
   const inputRef = useRef(null)
   const requestRef = useRef(null)
+  const queueRef = useRef([])
 
   useEffect(() => {
     function handleResize(event) {
@@ -64,7 +65,10 @@ function App() {
 
     return () => {
       controller.abort()
-      requestRef.current?.abort()
+      queueRef.current = []
+      const request = requestRef.current
+      requestRef.current = null
+      request?.controller.abort()
     }
   }, [])
 
@@ -81,10 +85,19 @@ function App() {
     }
   }
 
-  function stopGenerating() {
-    requestRef.current?.abort()
-    requestRef.current = null
-    setIsLoading(false)
+  function cancelRequest(id) {
+    const request = requestRef.current
+    if (request?.conversationId === id) {
+      request.controller.abort()
+      updateConversation(id, { status: 'stopped' })
+      return
+    }
+
+    const queue = queueRef.current
+    queueRef.current = queue.filter(job => job.conversationId !== id)
+    if (queue.length !== queueRef.current.length) {
+      updateConversation(id, { status: 'stopped' })
+    }
   }
 
   function updateConversation(id, changes) {
@@ -99,10 +112,7 @@ function App() {
   }
 
   function openConversation(id) {
-    if (id !== activeId) {
-      stopGenerating()
-      setActiveId(id)
-    }
+    setActiveId(id)
     if (isMobile) {
       setSidebarOpen(false)
     } else {
@@ -117,6 +127,7 @@ function App() {
   }
 
   function deleteConversation(id) {
+    cancelRequest(id)
     if (conversations.length === 1) {
       const replacement = createConversation()
       setConversations([replacement])
@@ -136,22 +147,34 @@ function App() {
     inputRef.current.focus()
   }
 
-  async function sendMessage() {
-    if (!draft.trim() || requestRef.current) return
+  function sendMessage() {
+    if (!draft.trim() || requestRef.current?.conversationId === activeId ||
+        queueRef.current.some(job => job.conversationId === activeId)) return
 
-    // This request keeps its original destination across renders.
-    const conversationId = activeId
-    const updatedMessages = [...messages, { role: 'user', text: draft }]
+    queueRef.current.push({
+      conversationId: activeId,
+      messages: [...messages, { role: 'user', text: draft }],
+      title: messages.length ? title : conversationTitle(draft),
+    })
+    updateConversation(activeId, { status: 'queued', error: '' })
+    inputRef.current.focus()
+    void processQueue()
+  }
+
+  async function processQueue() {
+    if (requestRef.current || !queueRef.current.length) return
+
+    const job = queueRef.current.shift()
+    const { conversationId, messages: updatedMessages, title } = job
     const controller = new AbortController()
-    requestRef.current = controller
+    const request = { conversationId, controller }
+    requestRef.current = request
     updateConversation(conversationId, {
       messages: updatedMessages,
-      title: messages.length ? title : conversationTitle(draft),
+      title,
       draft: '',
-      error: '',
+      status: 'generating',
     })
-    setIsLoading(true)
-    inputRef.current.focus()
 
     const apiMessages = updatedMessages.map(message => ({
       role: message.role,
@@ -187,6 +210,7 @@ function App() {
         }
       }
       if (!reply.trim()) throw new Error('The model returned no text.')
+      updateConversation(conversationId, { status: 'completed' })
     } catch (error) {
       if (controller.signal.aborted) return
       let message = error.message
@@ -195,12 +219,12 @@ function App() {
       } else if (error instanceof TypeError) {
         message = 'Cannot read the response. Check the backend connection and allowed origin.'
       }
-      updateConversation(conversationId, { error: message })
+      updateConversation(conversationId, { error: message, status: 'error' })
     } finally {
       // An older request must never unlock a newer conversation.
-      if (requestRef.current === controller) {
+      if (requestRef.current === request) {
         requestRef.current = null
-        setIsLoading(false)
+        void processQueue()
       }
     }
   }
@@ -229,8 +253,8 @@ function App() {
           draft={draft}
           onChange={setDraft}
           onSend={sendMessage}
-          onStop={stopGenerating}
-          isLoading={isLoading}
+          onStop={() => cancelRequest(activeId)}
+          status={status}
           error={error}
         />
       </main>

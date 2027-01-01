@@ -457,3 +457,10 @@ kbd {
     gap: 10px;
   }
 }
+
+.chat-status {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: capitalize;
+}
