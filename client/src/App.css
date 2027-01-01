@@ -43,12 +43,12 @@ aside {
   margin-left: auto;
 }
 
-:root:not([data-design="classic"]) :is(.brand, .author, .new-chat, h1) {
+.brand, .author, .new-chat, h1 {
   font-family: var(--display);
 }
 
 .new-chat, .send {
-  background: var(--action);
+  background: var(--accent);
   color: var(--surface);
 }
 
@@ -329,7 +329,7 @@ textarea::placeholder {
 }
 
 .send:enabled:hover {
-  background: var(--send-hover, var(--action-hover));
+  background: var(--action-hover);
 }
 
 footer p {

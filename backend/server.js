@@ -1,10 +1,10 @@
 import express from 'express';
-
+import cors from 'cors';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
-
+app.use(cors({ origin: 'http://localhost:5173'}));
 app.get('/', (req, res) => {
     res.send('OmniBot Backend is running');
 });
@@ -32,6 +32,7 @@ app.post('/api/chat', async (req, res) => {
                 })
             }
         );
+        if(!response.ok) return res.status(404).json({Error:"Incomplete response"});
         let buffer = '';
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         res.setHeader('cache-control', 'no-cache');

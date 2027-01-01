@@ -6,9 +6,7 @@ const sampleHistory = [
   { period: 'Previous 7 days', titles: ['Portfolio project ideas', 'Understanding async/await', 'Git branching strategies'] },
 ]
 
-export default function Sidebar({
-  onClose, onNewChat, darkMode, onToggleTheme, classicDesign, onToggleDesign,
-}) {
+export default function Sidebar({ onClose, onNewChat, darkMode, onToggleTheme }) {
   return (
     <>
       <div className="backdrop" onClick={onClose} />
@@ -36,10 +34,6 @@ export default function Sidebar({
           ))}
         </section>
         <div className="sidebar-footer">
-          <button className="design-toggle" onClick={onToggleDesign}>
-            <Icon name="restore" size={20} />
-            {classicDesign ? 'Use new design' : 'Use previous design'}
-          </button>
           <button className="theme-toggle" role="switch" aria-checked={darkMode} onClick={onToggleTheme}>
             <Icon name="moon" size={20} /> Dark mode
             <span className="switch-track" aria-hidden="true" />

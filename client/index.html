@@ -6,15 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OmniBot</title>
     <script>
-      // Restore both appearance preferences before the first paint.
+      // Restore the theme before the first paint.
       try {
         if (localStorage.getItem('omnibot-theme') === 'dark') {
           document.documentElement.dataset.theme = 'dark'
           document.querySelector('link[rel="icon"]').href = '/omnibot-dark.svg'
-        }
-        if (localStorage.getItem('omnibot-design') === 'classic') {
-          document.documentElement.dataset.design = 'classic'
-          document.querySelector('link[rel="icon"]').href = '/favicon.svg'
         }
       } catch {
         // Keep the light default when browser storage is unavailable.
