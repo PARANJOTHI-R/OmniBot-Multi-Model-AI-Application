@@ -3,5 +3,6 @@ docs/*
 !docs/PROJECT_CONTEXT.md
 !docs/LEARNING_NOTES.md
 !docs/STABILIZATION_REPORT.md
+!docs/MARKDOWN_IMPLEMENTATION_REPORT.md
 .env
 .env.local

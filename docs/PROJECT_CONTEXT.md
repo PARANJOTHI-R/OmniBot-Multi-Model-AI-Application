@@ -1,10 +1,10 @@
 # OmniBot project context
 
-**Source snapshot** — main, stabilization changes based on 48f9488.
+**Source snapshot** — main, Phase 2 changes based on 84ba197.
 
 OmniBot is a full-stack JavaScript learning project for chatting with local and cloud models. The long-term goals include streaming, saved conversations, intelligent model selection and routing, and agents working together.
 
-**Current milestone** — local React → Express → Ollama streaming integration and cancellation stabilization.
+**Current milestone** — assistant Markdown and code highlighting over the existing local stream. See the [implementation report](MARKDOWN_IMPLEMENTATION_REPORT.md).
 
 ## Repository map
 
@@ -29,9 +29,9 @@ OmniBot/
 │       │       └── LICENSE, space-grotesk-latin-wght-normal.woff2
 │       └── components/
 │           ├── Sidebar.jsx, ChatHeader.jsx, ChatWindow.jsx
-│           └── EmptyState.jsx, MessageBubble.jsx, ChatInput.jsx, Icon.jsx
+│           └── EmptyState.jsx, MessageBubble.jsx, Markdown.css, ChatInput.jsx, Icon.jsx
 └── docs/
-    └── PROJECT_CONTEXT.md, LEARNING_NOTES.md, STABILIZATION_REPORT.md
+    └── PROJECT_CONTEXT.md, LEARNING_NOTES.md, STABILIZATION_REPORT.md, MARKDOWN_IMPLEMENTATION_REPORT.md
 ```
 
 ## Stack and entry points
@@ -40,7 +40,7 @@ Two independent npm packages use JavaScript ES modules. Versions below come from
 
 | Package | Dependencies and tools | Commands from that directory |
 | --- | --- | --- |
-| `client/` | React and React DOM 19.3.1, plain CSS, Vite 8.4.6, React plugin 6.4.0 | `npm run dev`, `npm run lint`, `npm run build`, `npm run preview` |
+| `client/` | React and React DOM 19.3.1, plain CSS, react-markdown, remark-gfm, rehype-highlight, highlight.js, Vite 8.4.6, React plugin 6.4.0 | `npm run dev`, `npm run lint`, `npm run build`, `npm run preview` |
 | `backend/` | Node.js, Express 5.3.0, cors, nodemon 3.1.14, built-in fetch and Web Streams | `npm start` runs `nodemon server.js` |
 
 Client development dependencies also include ESLint 10.17.0, `@eslint/js`, React Hooks and Refresh plugins, `globals` and React/DOM type definitions. Source is JSX and JavaScript. No automated test suite is checked in. The backend test script is a failing placeholder.
@@ -56,7 +56,7 @@ Client development dependencies also include ESLint 10.17.0, `@eslint/js`, React
 | `ChatHeader` | Title, reopen button and configured local model label. The dot is a visual indicator only. |
 | `ChatWindow` | Chooses the welcome view or maps messages to bubbles. Scrolls when the message array changes. |
 | `EmptyState` | Four suggested prompts populate and focus the composer. |
-| `MessageBubble` | Distinguishes roles, preserves whitespace, formats fenced code and manages clipboard feedback. No general Markdown parser. |
+| `MessageBubble` | Renders assistant Markdown and GFM, highlights code and supports code-only or whole-message copying. User text retains the original fence handling. |
 | `ChatInput` | Controlled multiline textarea. Send or Enter submits, Shift + Enter inserts a line break. Blank input is ignored. Shows Stop during requests and displays errors. |
 | `Icon` | Shared inline SVG paths for controls and suggestions. |
 

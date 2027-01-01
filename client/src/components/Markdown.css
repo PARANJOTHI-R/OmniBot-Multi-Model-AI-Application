@@ -1,0 +1,123 @@
+.assistant {
+  width: 100%;
+}
+
+.assistant .message-text {
+  white-space: normal;
+}
+
+.assistant :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--display);
+  line-height: 1.35;
+  margin: 1.25em 0 .45em;
+  font-weight: 650;
+  white-space: normal;
+  overflow: visible;
+}
+
+.assistant h1 { font-size: 1.45em; }
+.assistant h2 { font-size: 1.25em; }
+.assistant h3 { font-size: 1.1em; }
+.assistant :is(h4, h5, h6) { font-size: 1em; }
+
+.assistant :is(p, ul, ol, blockquote, .code-block, .table-scroll) {
+  margin: .85em 0;
+}
+
+.assistant :is(ul, ol) {
+  padding-left: 1.5em;
+}
+
+.assistant li :is(ul, ol, p) {
+  margin: .2em 0;
+}
+
+.assistant .task-list-item {
+  list-style: none;
+}
+
+.assistant blockquote {
+  padding-left: 1em;
+  border-left: 3px solid var(--edge);
+  color: var(--secondary);
+}
+
+.assistant a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.assistant hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.25em 0;
+}
+
+.assistant .message-text > :first-child { margin-top: 0; }
+.assistant .message-text > :last-child { margin-bottom: 0; }
+
+.assistant :not(pre) > code {
+  font: .9em Consolas, monospace;
+  background: var(--tint);
+  border-radius: 4px;
+  padding: .12em .32em;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.assistant table {
+  border-collapse: collapse;
+  font-size: .93em;
+  width: 100%;
+  overflow-wrap: normal;
+}
+
+.assistant :is(th, td) {
+  border: 1px solid var(--edge);
+  padding: 7px 12px;
+}
+
+.assistant th {
+  background: var(--rail);
+}
+
+.code-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--code-background);
+  color: var(--code-text);
+}
+
+.code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--rail);
+  color: var(--secondary);
+  font-size: 13px;
+  padding: 5px 10px 5px 16px;
+}
+
+.code-toolbar .copy {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.code-block pre {
+  margin: 0;
+  white-space: pre;
+  border-radius: 0;
+}
+
+.code-block pre code {
+  display: block;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  overflow: visible;
+}

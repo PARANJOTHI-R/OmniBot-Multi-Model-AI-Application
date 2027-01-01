@@ -9,7 +9,7 @@ Use [Project context](PROJECT_CONTEXT.md) for the file map and API contract. The
 3. Read `handleKeyDown` in [ChatInput.jsx](../client/src/components/ChatInput.jsx). `preventDefault()` suppresses the newline for Enter. Shift allows multiline input. The composition check protects users selecting characters with an input method. Form submission uses the same send callback.
 4. sendMessage rejects blank input, appends the user message, clears the draft and posts the conversation to Express.
 5. `ChatWindow` switches between the empty state and `messages.map(...)`. An index key works for this append-and-reset flow. Reordering or deleting individual messages would make stable IDs useful.
-6. `MessageBubble` splits fenced code from plain text using a regular expression with a capture group. Captured code occupies odd indexes. `navigator.clipboard.writeText()` returns a promise. Local state and `setTimeout` show temporary success or failure on just that bubble.
+6. [MessageBubble](../client/src/components/MessageBubble.jsx) keeps user input literal except for fenced code. AssistantMarkdown receives the growing raw text. react-markdown parses it, remark-gfm adds GitHub syntax and rehype-highlight marks code tokens. React.memo skips earlier replies with unchanged text. CopyButton reads the original message or the code element’s textContent, so highlight spans never enter the clipboard.
 
 ### Hooks and browser state
 
@@ -37,7 +37,7 @@ Try these in a scratch file or on paper before looking back at the implementatio
 
 1. **Controlled input** — rebuild a textarea and send button from memory. Verify whitespace rejection, multiline entry and reset after sending.
 2. **State ownership** — draw the prop and callback path for a prompt click. Predict which values survive New Chat, a theme switch and a reload. Check those predictions in the browser.
-3. **Rendering** — give `renderMessage` two fenced blocks separated by prose. Predict the split array and check that copying preserves the original fences.
+3. **Rendering** — trace a Java fence across three chunks. Compare the open fence, the completed block and the raw message. Predict what Copy Code and Copy each return.
 4. **Validation** — write a small Express route that rejects missing, empty and non-array message lists. Explain why an array containing one malformed object fails the current check.
 5. **Streaming** — split a JSON line containing an emoji across several byte chunks. Test two records in one read and a final record without a newline. Verify each text fragment appears exactly once.
 
